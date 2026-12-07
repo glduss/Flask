@@ -6,6 +6,8 @@ def index():
     return "Hello Flaskbook!"
 
 
-@app.reute('/about')
+@app.route('/about')
 def about():
-    return 'Tihs is about'
+    return 'This is about'
+
+app.run(debug=True, port=5050)
