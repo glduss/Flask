@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.pyc
+드론교제_통합.pdf
+
+# PyCharm·가상환경
+.venv/
+.idea/
+
+# YOLO 결과 폴더(영상 속 사람 얼굴 보호)
+runs/
+
+# YOLO 가 만드는 것(얼굴이 나오는 결과 영상·사진, 모델 파일 5MB) — 올리지 않는다
+*_결과/
+*.pt
+dataset/
+*.zip
