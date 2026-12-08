@@ -4,7 +4,7 @@ from d48_analyzer import analyze
 app = Flask(__name__)
 
 @app.route('/')
-def  home():
+def home():
     return render_template('index.html', title="내 AI 판독 페이지")
 
 @app.route('/about')
@@ -15,5 +15,9 @@ def about():
 def result():
     data = analyze()
     return render_template('result.html', title="판독 결과", data=data)
+
+@app.route('/signup')
+def signup():
+    return render_template('signup.html', title="회원 가입")
 
 app.run(debug=True, port=5050)
