@@ -2,9 +2,10 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from flask import Flask, render_template, request
+from flask import Flask, Response, jsonify, render_template, request
 
 from d50_analyzer import InvalidPhoto, analyze, read_records
+import d50_stream
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
@@ -42,7 +43,8 @@ def too_large(error):
 @app.route("/result", methods=["GET", "POST"])
 def result():
     if request.method == "GET":
-        return render_template("result.html", title="판독 결과")
+        d50_stream.start()
+        return render_template("result.html", title="판독 결과", live=True)
 
     photo = request.files.get("image")
     if not photo or not photo.filename:
@@ -65,5 +67,17 @@ def result():
     return render_template("result.html", title="판독 결과", data=data)
 
 
+@app.route("/stream")
+def stream():
+    d50_stream.start()
+    return Response(d50_stream.frames(),
+                    mimetype="multipart/x-mixed-replace; boundary=frame")
+
+
+@app.route("/live")
+def live():
+    return jsonify(d50_stream.status())
+
+
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5050)
+    app.run(host="127.0.0.1", port=5050, threaded=True)
