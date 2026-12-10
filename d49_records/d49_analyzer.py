@@ -5,11 +5,13 @@ from pathlib import Path
 CSV_PATH = Path(__file__).with_name("events.csv")
 
 def analyze():
-    """ 지금은 정해 둔 값을 돌려준다. 나중에 내 모델의 판독 결과로 바꾼다"""
+    """판독 결과를 돌려준다. 지금은 연습용 고정값이다.
+    반환: {'result': '가위', 'detail': ...} → 나중에 모델 결과로 교체"""
     return{"result": "가위", "detail": "펴진 손가락 2개 (연습용 정해 둔 값)"}
 
 def read_records():
-    """ 머리글 없는 CSV의 세 칸을 이름 붙은 기록으로 읽는다."""
+    """events.csv를 읽어 기록 목록으로 바꾼다.
+    반환: [{'time', 'camera', 'value'}, ...] (파일 없으면 오류)"""
     rows = []
     with CSV_PATH.open(encoding="utf-8-sig", newline="") as csv_file:
         for fields in csv.reader(csv_file):

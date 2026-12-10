@@ -36,6 +36,8 @@ lock = threading.Lock()   # 카메라와 웹이 모델을 동시에 쓰지 않�
 
 
 def detect_hand(frame):
+    """BGR 프레임에서 손 마디(랜드마크)를 찾는다.
+    입력: OpenCV frame → 반환: MediaPipe 결과 (자물쇠로 동시 사용 막음)"""
     rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
     with lock:
@@ -43,6 +45,8 @@ def detect_hand(frame):
 
 
 def count_fingers(result):
+    """펴진 손가락(검지~새끼, 엄지 제외) 개수를 센다.
+    입력: 판독 결과 → 반환: 0~4 (손 없으면 0)"""
     if not result.hand_landmarks:
         return 0
     hand = result.hand_landmarks[0]
@@ -54,6 +58,8 @@ def count_fingers(result):
 
 
 def to_shape(result):
+    """손가락 개수를 바위/가위/보로 바꾼다.
+    입력: 판독 결과 → 반환: 0=바위, 2=가위, 4=보, 나머지/손없음=모름"""
     if not result.hand_landmarks:
         return "모름"
     count = count_fingers(result)
@@ -61,12 +67,15 @@ def to_shape(result):
 
 
 def save_event(shape, camera="cam1"):
+    """판독한 모양을 events.csv 맨 아래에 한 줄 추가한다.
+    입력: shape, camera(기본 'cam1') → 저장: [시각, 카메라, 모양]"""
     with CSV_PATH.open("a", newline="", encoding="utf-8-sig") as f:
         csv.writer(f).writerow([time.strftime("%H:%M:%S"), camera, shape])
 
 
 def draw(frame, result):
-    """사진 위에 손 뼈대를 그린다"""
+    """손이 있으면 프레임 위에 마디 점과 뼈대 선을 그린다.
+    입력: frame, 판독 결과 → 반환 없음 (frame을 직접 바꿈)"""
     h, w = frame.shape[:2]
     if result.hand_landmarks:
         points = [(int(p.x * w), int(p.y * h)) for p in result.hand_landmarks[0]]
@@ -77,14 +86,16 @@ def draw(frame, result):
 
 
 def show(frame, result):
-    """뼈대를 그려 창을 띄우고, ESC 가 눌렸으면 True"""
+    """뼈대를 그린 프레임을 창에 띄운다.
+    반환: ESC를 눌렀으면 True, 아니면 False"""
     draw(frame, result)
     cv2.imshow("D50", frame)
     return cv2.waitKey(1) == 27
 
 
 def camera_loop():
-    """카메라를 계속 읽으며 latest 를 갱신하고, 모양이 바뀌면 CSV에 기록"""
+    """카메라를 계속 읽어 latest를 갱신하고 모양이 바뀌면 CSV에 기록한다.
+    ESC를 누르면 끝남, 연결이 끊기면 1초 뒤 다시 연결"""
     before = "모름"
     cap = cv2.VideoCapture(URL)
     while True:
@@ -109,7 +120,8 @@ def camera_loop():
 
 
 def analyze_image(frame, save_path):
-    """사진 한 장 판독 → 뼈대 그린 사진을 save_path 에 저장, 결과 돌려줌"""
+    """사진 한 장을 판독하고 뼈대 그린 사진을 저장한다.
+    입력: frame, 저장 경로 → 반환: {'result', 'detail'} (CSV에도 'upload'로 기록)"""
     result = detect_hand(frame)
     shape = to_shape(result)
     draw(frame, result)
@@ -119,10 +131,14 @@ def analyze_image(frame, save_path):
 
 
 def analyze():
+    """카메라가 갱신한 최신 결과를 돌려준다.
+    반환: latest의 복사본 {'result', 'detail'}"""
     return dict(latest)
 
 
 def read_records():
+    """events.csv를 읽어 기록 목록으로 바꾼다.
+    반환: [{'time', 'camera', 'value'}, ...] (3칸 아닌 줄은 건너뜀)"""
     rows = []
     with CSV_PATH.open(encoding="utf-8-sig", newline="") as csv_file:
         for fields in csv.reader(csv_file):

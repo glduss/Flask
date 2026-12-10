@@ -23,6 +23,8 @@ started = False
 
 
 def draw(frame, hand):
+    """프레임 위에 손 마디 점(초록)과 뼈대 선(파랑)을 그린다.
+    입력: frame, 손 마디 21개 → 반환 없음 (frame을 직접 바꿈)"""
     h, w = frame.shape[:2]
     points = [(int(p.x * w), int(p.y * h)) for p in hand]
     for a, b in CONNECTIONS:
@@ -32,11 +34,15 @@ def draw(frame, hand):
 
 
 def save_event(shape):
+    """판독한 모양을 events.csv 맨 아래에 한 줄 추가한다.
+    입력: shape(바위/가위/보) → 저장: [시각, 카메라, 모양]"""
     with CSV_PATH.open("a", newline="", encoding="utf-8-sig") as f:
         csv.writer(f).writerow([time.strftime("%H:%M:%S"), "cam1", shape])
 
 
 def camera_loop():
+    """카메라를 계속 읽고 판독해 latest(결과+JPEG)를 갱신한다.
+    모양이 바뀔 때만 CSV에 기록, 연결이 끊기면 1초 뒤 다시 연결 (무한 반복)"""
     options = vision.HandLandmarkerOptions(
         base_options=BaseOptions(model_asset_path=str(MODEL_PATH)),
         running_mode=vision.RunningMode.IMAGE,
@@ -76,7 +82,8 @@ def camera_loop():
 
 
 def start():
-    """카메라 일꾼(스레드)을 딱 한 번만 출발시킨다"""
+    """카메라 스레드를 딱 한 번만 출발시킨다.
+    여러 번 불러도 안전 (이미 켜졌으면 그냥 돌아감)"""
     global started
     with lock:
         if started:
@@ -86,7 +93,8 @@ def start():
 
 
 def frames():
-    """MJPEG: 사진을 끝없이 이어 보내 영상처럼 보이게 한다"""
+    """최신 JPEG를 0.05초마다 이어 보내 영상처럼 보이게 한다.
+    반환: MJPEG 조각을 끝없이 내주는 제너레이터"""
     while True:
         with lock:
             jpeg = latest["jpeg"]
@@ -96,5 +104,7 @@ def frames():
 
 
 def status():
+    """최신 판독 결과만 안전하게(자물쇠) 꺼낸다.
+    반환: {'result': 모양, 'detail': 설명}"""
     with lock:
         return {"result": latest["result"], "detail": latest["detail"]}

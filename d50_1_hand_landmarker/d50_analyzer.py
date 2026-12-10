@@ -19,7 +19,8 @@ class InvalidPhoto(ValueError):
 
 
 def load_photo(image_path):
-    """JPG·PNG 한 장을 RGB 이미지로 읽는다."""
+    """JPG/PNG 사진 파일을 MediaPipe용 RGB 이미지로 읽는다.
+    입력: 사진 경로 → 반환: mp.Image / 깨졌거나 1200만 픽셀 초과면 InvalidPhoto"""
     try:
         with Image.open(image_path, formats=("JPEG", "PNG")) as photo:
             if photo.width * photo.height > MAX_PIXELS:
@@ -33,7 +34,8 @@ def load_photo(image_path):
 
 
 def count_fingers(hand):
-    """손가락 끝이 마디보다 위에 있는 검지~새끼의 개수를 센다."""
+    """펴진 손가락(검지~새끼, 엄지 제외) 개수를 센다.
+    입력: 손 마디 21개 → 반환: 0~4 숫자"""
     count = 0
     for tip, joint in FINGER_PAIRS:
         if hand[tip].y < hand[joint].y:
@@ -42,7 +44,8 @@ def count_fingers(hand):
 
 
 def analyze(image_path):
-    """사진 한 장을 판독해 result와 detail을 돌려준다."""
+    """사진 한 장에서 손을 찾아 가위바위보를 판독한다.
+    입력: 사진 경로 → 반환: {'result': 모양, 'detail': 설명} (손 없으면 '판독 불가')"""
     image = load_photo(image_path)
     options = vision.HandLandmarkerOptions(
         base_options=BaseOptions(model_asset_path=str(MODEL_PATH)),
@@ -61,7 +64,8 @@ def analyze(image_path):
 
 
 def read_records():
-    """머리글 없는 CSV의 세 칸을 이름 붙은 기록으로 읽는다."""
+    """events.csv를 읽어 기록 목록으로 바꾼다.
+    반환: [{'time', 'camera', 'value'}, ...] (파일 없으면 오류)"""
     rows = []
     with CSV_PATH.open(encoding="utf-8-sig", newline="") as csv_file:
         for fields in csv.reader(csv_file):
