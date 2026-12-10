@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <title>{{ title }}</title>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <!-- enctype 이 있어야 파일이 서버로 간다 -->
+    <form method="post" enctype="multipart/form-data">
+        <input type="file" name="photo" accept="image/*">
+        <button type="submit">판독하기</button>
+    </form>
+    {% if data %}
+        <p>판독 : {{ data.result }}</p>
+        <p>설명 : {{ data.detail }}</p>
+        {% if data.img %}<img src="{{ data.img }}" width="480">{% endif %}
+    {% endif %}
+    <p><a href="/">처음으로</a></p>
+</body>
+</html>
