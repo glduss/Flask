@@ -1,4 +1,4 @@
-# d51_analyzer.py
+# d52_analyzer.py
 import csv
 import time
 from pathlib import Path

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <p>강사가 제공한 비식별 JPG 또는 PNG 사진 한 장을 선택하세요.</p>
+  {% if error %}
+  <p role="alert">{{ error }}</p>
+  {% endif %}
+  <form action="/result" method="post" enctype="multipart/form-data">
+    <label for="image">사진 파일</label>
+    <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png" required>
+    <button type="submit">판독하기</button>
+    <!-- #261214 추가 시작
+     이유 : 같은 사진을 화면(/result) 대신 JSON(/api/analyze)으로 받아 보는 실습을 위해 추가.
+     formaction 으로 이 버튼만 다른 주소로 보내며, 판독 로직은 d52_app.py 의 analyze_upload() 를 함께 쓴다.
+    -->
+    <button type="submit" formaction="/api/analyze">JSON 응답 보기</button>
+    <!-- #261214 추가 끝-->
+  </form>
+  <p><a href="/">처음으로</a></p>
+</body>
+</html>
