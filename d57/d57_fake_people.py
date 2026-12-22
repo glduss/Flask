@@ -8,7 +8,7 @@ import cv2
 from flask import Flask, Response
 from ultralytics.utils import ASSETS
 
-from d54_fake_cameras import CAMERAS, make_frames
+from d57_fake_cameras import CAMERAS, make_frames
 
 PHOTOS = {8101: "bus.jpg", 8102: "zidane.jpg"}
 
