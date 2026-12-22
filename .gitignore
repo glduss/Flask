@@ -18,3 +18,6 @@ dataset/
 
 .postman/
 postman/
+
+# 영상 파일(녹화·수업 영상) — 올리지 않는다
+*.mp4
