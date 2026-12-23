@@ -1,4 +1,4 @@
-# d57_result.py : YOLO 결과 객체를 열어 보고, 찾은 것을 종류별로 센다 (D55 2교시)
+# d58_result.py : YOLO 결과 객체를 열어 보고, 찾은 것을 종류별로 센다 (D55 2교시)
 from ultralytics import YOLO
 
 model = YOLO("../models/yolo26n.pt")

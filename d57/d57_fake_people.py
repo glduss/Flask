@@ -1,4 +1,4 @@
-# d57_fake_people.py : D55 탐지 실습용 가짜 카메라 세 대를 실행한다
+# d58_fake_people.py : D55 탐지 실습용 가짜 카메라 세 대를 실행한다
 # 127.0.0.1:8101은 bus.jpg, 8102는 zidane.jpg, 8103은 흰 동그라미를 /stream으로 보낸다.
 # 이 파일을 먼저 Run 하고 주소를 등록한다. 끝나면 PyCharm에서 실행을 정지한다.
 import threading
